@@ -533,8 +533,10 @@ function plow(paid){if(PL||Math.max(G.sn,G.sw)<8)return false;if(paid){const k=M
 function winter(dt){G.sc=Math.max(0,Math.min(1,G.sc+(frost()||is('schnee')||is('sturm')?dt/45:-dt/60)));
  const f=dt*(cold()?(is('sturm')?1.5:snowing()?.6:.1)*(G.r.raeum?.6:1):-1.4),mx=100;G.sn=G.l.winter>2?0:Math.max(0,Math.min(mx,G.sn+f));G.sw=Math.max(0,Math.min(mx,G.sw+f));if(G.l.winter&&!PL&&G.sn>28)plow();
  if(!PL)return;const rw=PL.r<=PL.nb;
- if(!PL.go){PL.wt+=dt;if(rw){if((PL.r||PL.wt>6)&&!lock[PL.r]&&!(PL.r==0&&E)){lock[PL.r]=-1;PL.go=1}}else{PL.tx=PL.r-PL.nb-1;if(PL.wt>45||!(PL.tx==0&&E)&&!P.some(p=>p.sd==PL.tx&&p.s!='park'&&p.s!='hang'&&p.s!='off'))PL.go=1}}
+ if(!PL.go){PL.wt+=dt;if(rw){if((PL.r?PL.wt>(kreuz(PL.r)?0:12):PL.wt>6)&&!lock[PL.r]&&!(PL.r==0&&E)){lock[PL.r]=-1;PL.go=1}}else{/* Erst der Rollweg auf der Seite, wo die Pflüge gerade sind, dann der andere. Dazwischen fahren sie hinüber */PL.tx=PL.nb>0?PL.nb+2-PL.r:0;if(PL.wt<(PL.r==PL.nb+1&&!kreuz(PL.nb)?4:12))return;if(PL.wt>45||!(PL.tx==0&&E)&&!P.some(p=>p.sd==PL.tx&&p.s!='park'&&p.s!='hang'&&p.s!='off'))PL.go=1}}
  else{PL.t+=dt;if(PL.t>=PL.d){if(rw)lock[PL.r]=0;PL.go=0;PL.t=0;PL.wt=0;PL.r++;PL.tx=-1;if(PL.r==PL.nb+1)G.sn=0;if(PL.r>PL.nb+1+(PL.nb>0?1:0)){PL=null;G.sw=0}}}}
+/* Welche Aufgabe (PL.r) räumt den Rollweg der Seite sd? */
+const txI=sd=>PL.nb>0?PL.nb+2-sd:PL.nb+1;
 /* Reihenfolge beim Landen: Weltverträge, Verträge und eigene, dann Laufkundschaft */
 const rang=q=>q.v?(vt(q.v)||{}).w?2:1:q.own?1:0;
 const rollV=()=>wxT()*(1-.35*G.sw/100)*(G.r.leit?1.15:1)*(1+.05*G.l.mtow);
@@ -1006,7 +1008,7 @@ function autoW(){if(G.l.hotel>1&&!G.ht)hotelArt(1+Math.random()*3|0);for(let p=0
 const $=s=>document.querySelector(s),KEY='graspiste-v1';
 /* Stände aus der Zeit vor den Verträgen (v 1) werden bewusst nicht mehr angenommen */
 /* Code für die Zwischenablage. UTF-8, damit Namen mit Sonderzeichen gehen; dec liest auch alte Codes */
-const VER='2.9.0';
+const VER='2.9.1';
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(G)))),dec=c=>{const s=atob(c);let t=s;try{t=decodeURIComponent(escape(s))}catch(e){}return JSON.parse(t)};
 /* Prüft und übernimmt einen Stand. Beschädigte Einzelwerte werden ersetzt, der Rest bleibt erhalten. G wird erst ganz am Ende getauscht: Bei einer Ausnahme läuft das alte Spiel weiter */
 const load=o=>{try{return load0(o)}catch(e){console.error('Spielstand',e);return false}},zahlOk=v=>typeof v!='object'&&v!==''&&v!=null&&isFinite(v),load0=o=>{if(!o||typeof o!='object'||o.v!==2||!o.l||typeof o.l!='object')return false;const f=fresh(),n={...f},q=(v,m)=>Math.max(0,Math.min(m,v|0)),num=v=>isFinite(v)?+v:0;
@@ -1168,6 +1170,7 @@ function drawBg(){const L=G.l,sn=white(),e=rEnd(),pav=L.bahn>0,s=sea(),ort=G.ort
  const spur=(m,w=8)=>{strokeP(g,m,pav?'#6f7c91':'#b99a63',w);strokeP(g,m,pav?'#8a96aa':'#d2b479',w-1.4)},mitteL=m=>{if(pav){g.setLineDash([3,3]);strokeP(g,m,'#ffffffa0',.6);g.setLineDash([])}},sued=G.lo!=1&&(L.park2||L.term2);{const q=ostX(0),F=GX();if(q){spur([[228,LY[0]],[q+2,LY[0]]],13);mitteL([[228,LY[0]],[q+2,LY[0]]])}}if(L.aussen>1){spur([[270,LY[1]],[484,LY[1]]],13);mitteL([[270,LY[1]],[484,LY[1]]])}
  {const F=GX(),N=[pav?[44,LY[0]]:[64,LY[0]],[228+F,LY[0]],[228+F,138],[246+F,138]],Z=F?[[306+F,142],[301+F,142],[301+F,45],[ex,45]]:ex<301?[[306,142],[301,142],[301,RY[0]],[ex-4,RY[0]]]:[[306,142],[301,142],[301,RY[0]+8]];spur(Z,7);mitteL(Z);if(pav)spur([[44,166],[44,56]],5.6);spur(N,pav?13:9);mitteL(N);
   if(sued){const a=[[24,348],[24,LY[1]],[272,LY[1]]],t=[[228,292],[228,LY[1]]];spur(a,13);spur(t,13);spur([[270,346],[270,LY[1]]]);mitteL(a);mitteL(t);spur([[228,138],[228,148]])}else spur([[38,304],[54,294],[66,270]],6)}
+  /* Betriebsweg West für Pflüge zwischen Nord- und Südseite (PWX in fahrzeuge.js) */if(L.bahn2>0&&!kSd(1)){const w=[[15,TY[0]],[-14,TY[0]],[-14,TY[1]],[15,TY[1]]];spur(w,7);mitteL(w)}
  if(pav&&airN())for(const[f,w]of[['#97a1b1',13],['#a5afbe',11],['#ffce1f',.9]])strokeP(g,[[HX,TY[0]],[HX,96]],f,w);
  for(const sd of south?[0,1]:[0]){const rs=[sd,sd+2].filter(r=>r<=bH()),top=rs.length?RY[rs[rs.length-1]]:KS,ty=TY[sd],p=()=>{g.beginPath();if(kSd(sd)){g.moveTo(KX,KS-14);g.lineTo(KX,KS);g.lineTo(KE,KS);g.lineTo(KE,ty);g.lineTo(KT,ty);g.lineTo(KT,KY0()+44);g.lineTo(KX,KY0()+36);if(ostX(sd)){g.moveTo(KE,ty);g.lineTo(ostX(sd),ty)}return}g.moveTo(42,top);g.lineTo(15,top);g.lineTo(15,ty);g.lineTo(Math.max(ex,202),ty);g.moveTo(ex,ty);g.lineTo(ex,top);g.lineTo(e-5,top);if(ostX(sd)){g.moveTo(ex,ty);g.lineTo(ostX(sd),ty)}for(const r of rs){g.moveTo(15,RY[r]);g.lineTo(45,RY[r]);g.moveTo(e-5,RY[r]);g.lineTo(ex,RY[r])}};
   const rw=L.bahn>2?14:11;if(pav){g.strokeStyle='#10233f1c';g.lineWidth=rw+3;p();g.stroke()}g.strokeStyle=way;g.lineWidth=rw;p();g.stroke();if(pav){for(const[f,w]of[['#dcae1c',rw-2],['#a5afbe',rw-3.2],['#ffce1f',.9]]){g.strokeStyle=f;g.lineWidth=w;p();g.stroke()}const k=sd?-1:1;for(const x of[...Array(stN(sd)).keys()].map(i=>70+i*44).concat(!sd&&airN()?[HX]:[],L.aussen>sd?[424,468]:[],!sd?[522,566].slice(0,L.fhof):[])){g.fillStyle='#a5afbe';g.fillRect(x-4,ty+k*(rw/2-1.3)-.9,8,1.8);line(g,'#ffce1f',.9,x,ty,x,ty+k*rw/2)}}
@@ -1836,8 +1839,15 @@ function tore(g,dt){const T=sTore();T.forEach((t,i)=>{const c=[t[0]+t[2]/2,t[1]+
 /* Was über der Torunterkante im Gebäude liegt, ist unsichtbar */
 function torClip(g){const T=sTore(),x=LOT.serv[0],y=LOT.serv[1];g.beginPath();g.rect(-2e3,-2e3,5e3,5e3);g.rect(x,y-10,LOT.serv[2],T[0][1]+T[0][3]-(y-10));g.clip('evenodd')}
 let PLT=null,PLL=[],PLH=null,plA=null,plG=0;
+/* Betriebsweg West: verbindet Nord- und Südseite westlich der Gebäude (keine öffentliche Straße kreuzt dort). Weg von A nach B */
+const PWX=-14;
+function plRoute(A,B){const mid=(TY[0]+(TY[1]??TY[0]))/2,sa=A[1]>mid,sb=B[1]>mid,o=[A,[15,A[1]]];if(sa!=sb){const ya=TY[sa?1:0],yb=TY[sb?1:0];o.push([15,ya],[PWX,ya],[PWX,yb],[15,yb])}o.push([15,B[1]],B);return o.filter((p,i)=>!i||Math.hypot(p[0]-o[i-1][0],p[1]-o[i-1][1])>.5)}
+/* Anfang und Ende jeder Räum-Aufgabe k (wie PL.r); null bei der Querbahn, dort ohne Überfahrt */
+function plAufg(k){if(k<=PL.nb){if(kreuz(k))return null;const e=rEnd();return{a:[34,RY[k]],b:PL.n==1?[34,RY[k]]:[e+4,RY[k]]}}const sd=PL.nb>0?PL.nb+2-k:0;if(kSd(sd))return null;const m=twP(sd);return{a:m[0],b:m[m.length-1]}}
+/* Überfahrt zwischen zwei Aufgaben: in derselben Zeit wie die Regeln warten */
+function pflugRueber(g){const p=plAufg(PL.r-1),q=plAufg(PL.r);if(!p||!q)return;const m=plRoute(p.b,q.a),L=plen(m),T=PL.r<=PL.nb?12:PL.r==PL.nb+1?4:12,u0=L*Math.min(1,PL.wt/T);for(let i=PL.n-1;i>=0;i--){const w=along(m,Math.max(0,u0-i*15));pflug(g,w[0],w[1],w[2],PL.n>2&&i==2?2:PL.n>1&&i==1?1:0,i);PLL[i]=[w[0],w[1]]}}
 /* Heimweg der Pflüge: vom letzten Platz zur Westseite, dann den Weg der Ausfahrt rückwärts bis ins eigene Tor. true, wenn alle drin sind */
-function pflugHeim(g,dt){PLH.u+=dt*45;let fertig=1;for(let i=PLH.n-1;i>=0;i--){const s=PLH.P[i];if(!s)continue;const P2=pflugWeg(i),a=P2.m,m=[s,[15,s[1]],[15,62],...a.slice(0,-3).reverse()],L=plen(m),u=PLH.u-i*16,t=P2.t,b=P2.b;
+function pflugHeim(g,dt){PLH.u+=dt*45;let fertig=1;for(let i=PLH.n-1;i>=0;i--){const s=PLH.P[i];if(!s)continue;const P2=pflugWeg(i),a=P2.m,m=[...plRoute(s,[15,TY[0]]).slice(0,-1),[15,62],...a.slice(0,-3).reverse()],L=plen(m),u=PLH.u-i*16,t=P2.t,b=P2.b;
   if(u<L)fertig=0;const rest=L-u;if(P2.sv){if(rest<30&&rest>-4)PLT={d:0}}else{const o=Math.max(0,Math.min(1,(34-rest)/14,(rest+12)/8));if(o>.02)torInnen(g,t,o)}
   if(u>=L)continue;const w=along(m,Math.max(0,u));g.save();g.beginPath();g.rect(-2e3,-2e3,5e3,5e3);g.rect(b[0],b[1]-10,b[2],t[1]+t[3]-(b[1]-10));g.clip('evenodd');pflug(g,w[0],w[1],w[2],PLH.n>2&&i==2?2:PLH.n>1&&i==1?1:0,i);g.restore()}
  return fertig&&PLH.u>60}
@@ -1956,7 +1966,7 @@ function draw(dt){{const q=G.ort+'|'+WR()+G.lo;if(ortS!=q){ortS=q;size()}}anim+=
  const x0=X0,x1=X0+WD,y0=Y0,y1=Y0+HD,wd=WD,hd=HD,tt=anim,s0=sea(),nt=night(),wrap=(v,w)=>(v%w+w)%w,su=sun(),wet=wNass(),south=L.bahn2>0,e=rEnd();
  // Schnee auf Bahnen, Rollwegen und Vorfeld. Wo die Kolonne schon war, ist frei
  const flock=(x,y,i,a,b)=>{ell(c,x,y+.7,a,b,'#9fb8cc66');ell(c,x,y,a,b,'#ffffffd8')};
- if(G.sw>1&&L.bahn>=0){const a=Math.min(.93,G.sw/70);for(const sd of south?[0,1]:[0]){const m=twP(sd),len=plen(m);let u0=0;if(PL&&PL.tx>=0)u0=PL.tx>sd?len:PL.tx==sd&&PL.go?Math.min(len,len*PL.t/PL.d+10):0;if(u0>=len)continue;const q=ab(m,u0);c.lineCap='round';c.globalAlpha=a;strokeP(c,q,'#c9d9e6',12.6,0,.8);strokeP(c,q,'#f5fafc',11.4);c.lineCap='butt';
+ if(G.sw>1&&L.bahn>=0){const a=Math.min(.93,G.sw/70);for(const sd of south?[0,1]:[0]){const m=twP(sd),len=plen(m);let u0=0;if(PL&&PL.r>PL.nb)u0=PL.r>txI(sd)?len:PL.tx==sd&&PL.go?Math.min(len,len*PL.t/PL.d+10):0;if(u0>=len)continue;const q=ab(m,u0);c.lineCap='round';c.globalAlpha=a;strokeP(c,q,'#c9d9e6',12.6,0,.8);strokeP(c,q,'#f5fafc',11.4);c.lineCap='butt';
    c.globalAlpha=a*.8;for(let u=8;u<len;u+=13)if(u>u0){const w=along(m,u);flock(w[0]+(h1(u)-.5)*8,w[1]+(h1(u+3)-.5)*8,u,3+h1(u+1)*4,1.6+h1(u+2)*1.6)}
    const n=stN(sd),ay=sd?314:78;if(u0<len*.6){c.globalAlpha=a*.75;for(let i=0;i<n*7;i++){const x=51+h1(i+sd*90)*(n*44-8),y=ay+3+h1(i+200+sd*9)*42;flock(x,y,i,5+h1(i+4)*7,2.2+h1(i+5)*2.6)}}c.globalAlpha=1;
    if(G.sw>12&&!u0){c.globalAlpha=a;for(const v of[-7.4,7.4])strokeP(c,[m[1],m[2]],'#ffffffc0',2,0,v);c.globalAlpha=1}}}
@@ -2002,7 +2012,7 @@ function draw(dt){{const q=G.ort+'|'+WR()+G.lo;if(ortS!=q){ortS=q;size()}}anim+=
  // Enteisung
  if(L.enteis&&G.ew&&L.bahn)for(const sd of south?[0,1]:[0]){const ip=P.find(p=>p.s=='ice'&&p.sd==sd);for(let i=0;i<Math.min(2,L.enteis);i++){const y=TY[sd]+(i&&ip?13:-13)*(sd?-1:1),x=iceX(wdS(sd))-8+(ip?Math.sin(tt*1.5+i)*8+8:i*18-4);const un=(i&&ip?1:-1)*(sd?-1:1),sz=ip?T[ip.k].s/2:0;eisw(c,x,y+un*(ip?Math.max(0,sz*.5-3):0),0,ip?[ip.x+Math.sin(tt*1.1+i*2)*sz*.6,y-un*(13-sz*.28)]:null);if(ip&&Math.random()<dt*40)emit(x,y+(i?-3:3)*(sd?-1:1),rz(12),(i?-16:16)*(sd?-1:1),.7,1.2,Math.random()<.5?'#e9fffb':'#ffd7a0',2.5)}}
  // Räumkolonne
- if(PL&&!PL.go&&!PL.r&&PL.wt<6.2)pflugAus(c,Math.min(1,PL.wt/6));else PLT=null;
+ if(PL&&!PL.go&&!PL.r&&PL.wt<6.2)pflugAus(c,Math.min(1,PL.wt/6));else PLT=null;if(PL&&!PL.go&&PL.r>0)pflugRueber(c);
  if(PL&&PL.go){const tx=PL.tx>=0,m=tx?twP(PL.tx):kreuz(PL.r)?[[KX,KY0()+34],[KX,KY0()+e+4]]:[[34,RY[PL.r]],[e+4,RY[PL.r]]],len=plen(m),n=tx?Math.min(3,PL.n+(PL.n>1?0:0)):PL.n+(PL.n>1?1:0),sp=tx?3:RH()/2-3.6,f=len*PL.t/PL.d,one=!tx&&n==1,ph=PL.t/PL.d,back=one&&ph>=.5;
   for(let i=0;i<n;i++){/* Ein einzelner Pflug fährt zweimal: hin auf der einen Hälfte, zurück auf der anderen */const u=one?len*(back?2-ph*2:ph*2):f-i*15;if(u<-6)continue;const w0=along(m,Math.max(0,u)),o=one?(back?1:-1)*RH()/4:n>1?(i/(n-1)*2-1)*sp:0,X=w0[0]-Math.sin(w0[2])*o,Y=w0[1]+Math.cos(w0[2])*o,w=[X,Y,back?w0[2]+Math.PI:w0[2]],art=n>2&&i==n-1?2:n>1&&i==n-2&&i?1:0;PLL[i]=[X,Y];pflug(c,X,Y,w[2],art,i);
    if(still)continue;const C=Math.cos(w[2]),N=Math.sin(w[2]),q=o<0?-1:1;
